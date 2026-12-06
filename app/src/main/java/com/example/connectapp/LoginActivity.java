@@ -21,7 +21,7 @@ import com.google.firebase.auth.FirebaseAuth;
 public class LoginActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
-    private EditText etEmail, etPassword;
+    private EditText etUsername, etEmail, etPassword;
     private ProgressBar loginProgress;
     private Button btnLogin, btnRegister;
 
@@ -41,6 +41,7 @@ public class LoginActivity extends AppCompatActivity {
         // Connect to Firebase Authentication
         mAuth = FirebaseAuth.getInstance();
 
+        etUsername = findViewById(R.id.etUsername);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         loginProgress = findViewById(R.id.loginProgress);
@@ -68,8 +69,13 @@ public class LoginActivity extends AppCompatActivity {
 
         // REGISTER: create a new account (also signs the user in)
         btnRegister.setOnClickListener(v -> {
+            String username = etUsername.getText().toString().trim();
             String email = etEmail.getText().toString().trim();
             String password = etPassword.getText().toString();
+            if (TextUtils.isEmpty(username) || username.length() > 30) {
+                etUsername.setError("Enter a username (1 to 30 characters)");
+                return;
+            }
             if (!isValid(email, password)) return;
 
             setLoading(true);
