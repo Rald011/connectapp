@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         applyInsets()
 
-        feedAdapter = PostAdapter()
+        feedAdapter = PostAdapter { post -> confirmDelete(post) }
         findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
         loadFeed()
 
@@ -91,6 +91,33 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "Could not post", Toast.LENGTH_SHORT).show()
                 }
         }
+    }
+
+    private fun confirmDelete(post: Post) {
+        if (post.authorId != auth.currentUser?.uid) return
+
+        if (post.id.isBlank()) {
+            Toast.makeText(this, "Could not delete", Toast.LENGTH_SHORT).show()
+            Log.w("MainActivity", "Post has no id")
+            return
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete post?")
+            .setMessage("This cannot be undone.")
+            .setPositiveButton("Delete") { _, _ ->
+                postRepository.delete(post.id)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show()
+                        loadFeed()
+                    }
+                    .addOnFailureListener { e ->
+                        Log.w("MainActivity", "Could not delete", e)
+                        Toast.makeText(this, "Could not delete", Toast.LENGTH_SHORT).show()
+                    }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun loadFeed() {
