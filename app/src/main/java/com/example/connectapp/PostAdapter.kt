@@ -9,7 +9,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 
-class PostAdapter : ListAdapter<Post, PostAdapter.VH>(Diff) {
+class PostAdapter(private val onPostLongClick: (Post) -> Unit) :
+    ListAdapter<Post, PostAdapter.VH>(Diff) {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val tvAuthor: TextView = view.findViewById(R.id.tvAuthor)
@@ -22,6 +23,10 @@ class PostAdapter : ListAdapter<Post, PostAdapter.VH>(Diff) {
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val post = getItem(position)
+        holder.itemView.setOnLongClickListener {
+            onPostLongClick(post)
+            true
+        }
         holder.tvAuthor.text = post.authorName
         holder.tvText.text = post.text
 
