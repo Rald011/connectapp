@@ -17,11 +17,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class LoginActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
-    private EditText etEmail, etPassword;
+    private EditText etUsername, etEmail, etPassword;
     private ProgressBar loginProgress;
     private Button btnLogin, btnRegister;
 
@@ -31,9 +32,10 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
 
-        // Keep content clear of the status and navigation bars
+        // Keep content clear of the system bars and above the keyboard
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.loginRoot), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -41,6 +43,7 @@ public class LoginActivity extends AppCompatActivity {
         // Connect to Firebase Authentication
         mAuth = FirebaseAuth.getInstance();
 
+        etUsername = findViewById(R.id.etUsername);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         loginProgress = findViewById(R.id.loginProgress);
@@ -68,8 +71,13 @@ public class LoginActivity extends AppCompatActivity {
 
         // REGISTER: create a new account (also signs the user in)
         btnRegister.setOnClickListener(v -> {
+            String username = etUsername.getText().toString().trim();
             String email = etEmail.getText().toString().trim();
             String password = etPassword.getText().toString();
+            if (TextUtils.isEmpty(username) || username.length() > 30) {
+                etUsername.setError("Enter a username (1 to 30 characters)");
+                return;
+            }
             if (!isValid(email, password)) return;
 
             setLoading(true);
@@ -77,8 +85,14 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnCompleteListener(this, task -> {
                         setLoading(false);
                         if (task.isSuccessful()) {
-                            Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
-                            goToHome();
+                            // Set displayName before the home screen loads
+                            UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder()
+                                    .setDisplayName(username)
+                                    .build();
+                            mAuth.getCurrentUser().updateProfile(profile).addOnCompleteListener(t -> {
+                                Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
+                                goToHome();
+                            });
                         } else {
                             showError("Registration failed", task.getException());
                         }
