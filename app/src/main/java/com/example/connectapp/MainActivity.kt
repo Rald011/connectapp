@@ -9,10 +9,14 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
@@ -44,6 +48,48 @@ class MainActivity : AppCompatActivity() {
             auth.signOut()
             Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show()
             goToLogin()
+        }
+
+        findViewById<View>(R.id.fabNewPost).setOnClickListener {
+            showNewPostDialog()
+        }
+    }
+
+    private fun showNewPostDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_new_post, null)
+        val inputLayout = view.findViewById<TextInputLayout>(R.id.tilPostText)
+        val input = view.findViewById<TextInputEditText>(R.id.etPostText)
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("New post")
+            .setView(view)
+            .setPositiveButton("Post", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.show()
+
+        // Set after show() so a blank post keeps the dialog open
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val text = input.text.toString().trim()
+            if (text.isEmpty()) {
+                inputLayout.error = "Write something first"
+                return@setOnClickListener
+            }
+
+            inputLayout.error = null
+            val postButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            postButton.isEnabled = false
+            postRepository.create(text)
+                .addOnSuccessListener {
+                    dialog.dismiss()
+                    Toast.makeText(this, "Posted", Toast.LENGTH_SHORT).show()
+                    loadFeed()
+                }
+                .addOnFailureListener { e ->
+                    postButton.isEnabled = true
+                    Log.w("MainActivity", "Could not post", e)
+                    Toast.makeText(this, "Could not post", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 
