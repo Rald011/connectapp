@@ -24,7 +24,7 @@ Android app. Only Firebase email and password sign-up and log-in work. The home 
 ## Commands
 - CI (.github/workflows/build.yml, "Build APK") decodes the GOOGLE_SERVICES_JSON secret and runs gradle assembleDebug.
 - Gradle is not run on Termux. Do not run it. Report "build not verified" instead.
-- There is no lint or test setup beyond Android defaults, and no README.
+- CI also runs gradle lintDebug and fails on errors. There is no other lint config and no test setup beyond Android defaults.
 
 ## Rules
 - This is an Android repo. Never load the web UI skills (frontend-design, vercel-react-best-practices, web-design-guidelines, unslop).
