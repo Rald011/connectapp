@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -83,8 +84,14 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnCompleteListener(this, task -> {
                         setLoading(false);
                         if (task.isSuccessful()) {
-                            Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
-                            goToHome();
+                            // Set displayName before the home screen loads
+                            UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder()
+                                    .setDisplayName(username)
+                                    .build();
+                            mAuth.getCurrentUser().updateProfile(profile).addOnCompleteListener(t -> {
+                                Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
+                                goToHome();
+                            });
                         } else {
                             showError("Registration failed", task.getException());
                         }
