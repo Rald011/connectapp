@@ -49,7 +49,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@android:drawable/ic_menu_search"
-                    android:tint="@color/white"
+                    app:tint="@color/white"
                     android:contentDescription="Search"
                     android:layout_marginEnd="18dp" />
 
@@ -57,7 +57,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@android:drawable/ic_popup_reminder"
-                    android:tint="@color/white"
+                    app:tint="@color/white"
                     android:contentDescription="Notifications"
                     android:layout_marginEnd="18dp" />
 
@@ -68,7 +68,7 @@
                     android:layout_height="24dp"
                     android:background="@android:color/transparent"
                     android:src="@android:drawable/ic_lock_power_off"
-                    android:tint="@color/white"
+                    app:tint="@color/white"
                     android:contentDescription="Logout" />
             </LinearLayout>
 
@@ -281,7 +281,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@android:drawable/ic_menu_myplaces"
-                android:tint="@color/brand_navy" />
+                app:tint="@color/brand_navy" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -300,7 +300,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@android:drawable/ic_menu_search"
-                android:tint="@color/text_secondary" />
+                app:tint="@color/text_secondary" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -324,7 +324,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@android:drawable/ic_popup_reminder"
-                android:tint="@color/text_secondary" />
+                app:tint="@color/text_secondary" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -343,7 +343,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@android:drawable/ic_menu_myplaces"
-                android:tint="@color/text_secondary" />
+                app:tint="@color/text_secondary" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
