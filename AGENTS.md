@@ -14,7 +14,7 @@ Android app. Only Firebase email and password sign-up and log-in work. The home 
   - LoginActivity.java: launcher, activity_login.xml, sign in and register.
   - MainActivity.kt: activity_home.xml, not exported, current user and sign out.
 - Auth code lives directly in both activities. Navigation is explicit Intents and finish().
-- res/layout also has row_post_actions.xml (included twice in activity_home.xml) and activity_main.xml (unused template).
+- res/layout also has row_post_actions.xml (included twice in activity_home.xml).
 - Tests are the two default template tests only.
 
 ## Secrets and ignored files
