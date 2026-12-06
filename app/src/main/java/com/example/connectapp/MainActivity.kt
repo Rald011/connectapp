@@ -2,19 +2,24 @@ package com.example.connectapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var feedAdapter: PostAdapter
+    private val postRepository = PostRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,12 +35,36 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         applyInsets()
 
+        feedAdapter = PostAdapter()
+        findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
+        loadFeed()
+
         // LOGOUT: sign out of Firebase, then go back to the login screen
         findViewById<ImageButton>(R.id.btnLogout).setOnClickListener {
             auth.signOut()
             Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show()
             goToLogin()
         }
+    }
+
+    private fun loadFeed() {
+        val feedList = findViewById<RecyclerView>(R.id.feedList)
+        val feedStatus = findViewById<TextView>(R.id.feedStatus)
+
+        postRepository.latest()
+            .addOnSuccessListener { posts ->
+                feedAdapter.submitList(posts)
+                val isEmpty = posts.isEmpty()
+                feedStatus.text = "No posts yet"
+                feedStatus.visibility = if (isEmpty) View.VISIBLE else View.GONE
+                feedList.visibility = if (isEmpty) View.GONE else View.VISIBLE
+            }
+            .addOnFailureListener { e ->
+                Log.w("MainActivity", "Could not load posts", e)
+                feedStatus.text = "Could not load posts"
+                feedStatus.visibility = View.VISIBLE
+                feedList.visibility = View.GONE
+            }
     }
 
     private fun goToLogin() {
