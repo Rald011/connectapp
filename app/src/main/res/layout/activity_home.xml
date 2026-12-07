@@ -121,6 +121,15 @@
             </HorizontalScrollView>
 
             <!-- ===== FEED LIST ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Long press your post to delete it."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="8dp" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/feedList"
                 android:layout_width="match_parent"
