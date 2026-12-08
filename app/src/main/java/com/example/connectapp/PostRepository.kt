@@ -66,7 +66,7 @@ class PostRepository {
         if (FirebaseAuth.getInstance().currentUser == null) {
             return Tasks.forException(IllegalStateException("Not signed in"))
         }
-        return likes(postId).count(AggregateSource.SERVER).get()
+        return likes(postId).count().get(AggregateSource.SERVER)
             .continueWith { it.result.count }
     }
 
