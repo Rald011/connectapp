@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.tasks.Tasks
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var feedAdapter: PostAdapter
     private val postRepository = PostRepository()
+    private val likeRequests = mutableSetOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +41,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         applyInsets()
 
-        feedAdapter = PostAdapter { post -> confirmDelete(post) }
+        feedAdapter = PostAdapter(
+            { post -> confirmDelete(post) },
+            { post -> toggleLike(post) }
+        )
         findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
         loadFeed()
 
@@ -127,6 +132,7 @@ class MainActivity : AppCompatActivity() {
         postRepository.latest()
             .addOnSuccessListener { posts ->
                 feedAdapter.submitList(posts)
+                posts.forEach { loadLikeState(it.id) }
                 val isEmpty = posts.isEmpty()
                 feedStatus.text = "No posts yet"
                 feedStatus.visibility = if (isEmpty) View.VISIBLE else View.GONE
@@ -137,6 +143,46 @@ class MainActivity : AppCompatActivity() {
                 feedStatus.text = "Could not load posts"
                 feedStatus.visibility = View.VISIBLE
                 feedList.visibility = View.GONE
+            }
+    }
+
+    private fun toggleLike(post: Post) {
+        val postId = post.id
+        val state = feedAdapter.likeState(postId) ?: return
+        if (postId.isBlank() || postId in likeRequests) return
+
+        likeRequests.add(postId)
+        feedAdapter.setLikeState(postId, state.first + if (state.second) -1 else 1, !state.second)
+        val request = if (state.second) {
+            postRepository.unlike(postId)
+        } else {
+            postRepository.like(postId)
+        }
+        request
+            .addOnSuccessListener { loadLikeState(postId) }
+            .addOnFailureListener { e ->
+                Log.w("MainActivity", "Could not update like", e)
+                feedAdapter.setLikeState(postId, state.first, state.second)
+                Toast.makeText(this, R.string.like_error, Toast.LENGTH_SHORT).show()
+                loadLikeState(postId)
+            }
+    }
+
+    private fun loadLikeState(postId: String) {
+        if (postId.isBlank()) {
+            likeRequests.remove(postId)
+            return
+        }
+        val count = postRepository.likeCount(postId)
+        val liked = postRepository.isLiked(postId)
+        Tasks.whenAllSuccess<Any>(count, liked)
+            .addOnSuccessListener { values ->
+                feedAdapter.setLikeState(postId, values[0] as Long, values[1] as Boolean)
+                likeRequests.remove(postId)
+            }
+            .addOnFailureListener { e ->
+                Log.w("MainActivity", "Could not load like state", e)
+                likeRequests.remove(postId)
             }
     }
 

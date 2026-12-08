@@ -9,13 +9,27 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 
-class PostAdapter(private val onPostLongClick: (Post) -> Unit) :
-    ListAdapter<Post, PostAdapter.VH>(Diff) {
+class PostAdapter(
+    private val onPostLongClick: (Post) -> Unit,
+    private val onLikeClick: (Post) -> Unit
+) : ListAdapter<Post, PostAdapter.VH>(Diff) {
+
+    // postId to (count, liked)
+    private val likeStates = HashMap<String, Pair<Long, Boolean>>()
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val tvAuthor: TextView = view.findViewById(R.id.tvAuthor)
         val tvTime: TextView = view.findViewById(R.id.tvTime)
         val tvText: TextView = view.findViewById(R.id.tvText)
+        val tvLike: TextView = view.findViewById(R.id.tvLike)
+    }
+
+    fun likeState(postId: String): Pair<Long, Boolean>? = likeStates[postId]
+
+    fun setLikeState(postId: String, count: Long, liked: Boolean) {
+        likeStates[postId] = count to liked
+        val position = currentList.indexOfFirst { it.id == postId }
+        if (position >= 0) notifyItemChanged(position)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
@@ -29,6 +43,20 @@ class PostAdapter(private val onPostLongClick: (Post) -> Unit) :
         }
         holder.tvAuthor.text = post.authorName
         holder.tvText.text = post.text
+
+        val context = holder.itemView.context
+        val state = likeStates[post.id]
+        val liked = state?.second == true
+        holder.tvLike.text = when {
+            state == null -> context.getString(R.string.like)
+            liked -> context.getString(R.string.liked_count, state.first)
+            state.first > 0 -> context.getString(R.string.like_count, state.first)
+            else -> context.getString(R.string.like)
+        }
+        holder.tvLike.setTextColor(
+            context.getColor(if (liked) R.color.brand_green else R.color.text_secondary)
+        )
+        holder.tvLike.setOnClickListener { onLikeClick(post) }
 
         val millis = post.createdAt?.toDate()?.time
         holder.tvTime.text = if (millis == null) {

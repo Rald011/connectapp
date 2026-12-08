@@ -3,6 +3,7 @@ package com.example.connectapp
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -47,4 +48,34 @@ class PostRepository {
 
     fun delete(postId: String): Task<Void> =
         posts.document(postId).delete()
+
+    fun like(postId: String): Task<Void> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return Tasks.forException(IllegalStateException("Not signed in"))
+        return likes(postId).document(uid)
+            .set(mapOf("createdAt" to FieldValue.serverTimestamp()))
+    }
+
+    fun unlike(postId: String): Task<Void> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return Tasks.forException(IllegalStateException("Not signed in"))
+        return likes(postId).document(uid).delete()
+    }
+
+    fun likeCount(postId: String): Task<Long> {
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            return Tasks.forException(IllegalStateException("Not signed in"))
+        }
+        return likes(postId).count().get(AggregateSource.SERVER)
+            .continueWith { it.result.count }
+    }
+
+    fun isLiked(postId: String): Task<Boolean> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return Tasks.forException(IllegalStateException("Not signed in"))
+        return likes(postId).document(uid).get()
+            .continueWith { it.result.exists() }
+    }
+
+    private fun likes(postId: String) = posts.document(postId).collection("likes")
 }
