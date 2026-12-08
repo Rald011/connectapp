@@ -152,6 +152,7 @@ class MainActivity : AppCompatActivity() {
         if (postId.isBlank() || postId in likeRequests) return
 
         likeRequests.add(postId)
+        feedAdapter.setLikeState(postId, state.first + if (state.second) -1 else 1, !state.second)
         val request = if (state.second) {
             postRepository.unlike(postId)
         } else {
@@ -161,6 +162,7 @@ class MainActivity : AppCompatActivity() {
             .addOnSuccessListener { loadLikeState(postId) }
             .addOnFailureListener { e ->
                 Log.w("MainActivity", "Could not update like", e)
+                feedAdapter.setLikeState(postId, state.first, state.second)
                 Toast.makeText(this, R.string.like_error, Toast.LENGTH_SHORT).show()
                 loadLikeState(postId)
             }
