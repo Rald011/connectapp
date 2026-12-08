@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class LoginActivity extends AppCompatActivity {
@@ -85,11 +86,19 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnCompleteListener(this, task -> {
                         setLoading(false);
                         if (task.isSuccessful()) {
+                            // Sign-up can return without a user, so fall back to the cached one
+                            FirebaseUser user = task.getResult() != null ? task.getResult().getUser() : null;
+                            if (user == null) user = mAuth.getCurrentUser();
+                            if (user == null) {
+                                Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
+                                goToHome();
+                                return;
+                            }
                             // Set displayName before the home screen loads
                             UserProfileChangeRequest profile = new UserProfileChangeRequest.Builder()
                                     .setDisplayName(username)
                                     .build();
-                            mAuth.getCurrentUser().updateProfile(profile).addOnCompleteListener(t -> {
+                            user.updateProfile(profile).addOnCompleteListener(t -> {
                                 Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
                                 goToHome();
                             });
