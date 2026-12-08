@@ -127,7 +127,8 @@
                 android:text="Long press your post to delete it."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
-                android:paddingHorizontal="16dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="8dp" />
 
             <androidx.recyclerview.widget.RecyclerView
