@@ -1,5 +1,6 @@
 package com.example.connectapp
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -53,6 +54,15 @@ class CommentsBottomSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        if (!isAdded) return
+        parentFragmentManager.setFragmentResult(
+            REQUEST_COMMENT_COUNT,
+            Bundle().apply { putString(ARG_POST_ID, postId) }
+        )
     }
 
     private fun loadComments() {
@@ -140,7 +150,8 @@ class CommentsBottomSheet : BottomSheetDialogFragment() {
     }
 
     companion object {
-        private const val ARG_POST_ID = "postId"
+        const val ARG_POST_ID = "postId"
+        const val REQUEST_COMMENT_COUNT = "comment_count_refresh"
 
         fun newInstance(postId: String): CommentsBottomSheet =
             CommentsBottomSheet().apply {

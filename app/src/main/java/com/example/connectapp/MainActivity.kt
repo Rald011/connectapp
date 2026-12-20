@@ -50,6 +50,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
         loadFeed()
 
+        supportFragmentManager.setFragmentResultListener(
+            CommentsBottomSheet.REQUEST_COMMENT_COUNT,
+            this
+        ) { _, result ->
+            loadCommentCount(result.getString(CommentsBottomSheet.ARG_POST_ID, ""))
+        }
+
         // LOGOUT: sign out of Firebase, then go back to the login screen
         findViewById<ImageButton>(R.id.btnLogout).setOnClickListener {
             auth.signOut()
