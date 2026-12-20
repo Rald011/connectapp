@@ -25,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var feedAdapter: PostAdapter
     private val postRepository = PostRepository()
+    private val commentRepository = CommentRepository()
     private val likeRequests = mutableSetOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +49,13 @@ class MainActivity : AppCompatActivity() {
         )
         findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
         loadFeed()
+
+        supportFragmentManager.setFragmentResultListener(
+            CommentsBottomSheet.REQUEST_COMMENT_COUNT,
+            this
+        ) { _, result ->
+            loadCommentCount(result.getString(CommentsBottomSheet.ARG_POST_ID, ""))
+        }
 
         // LOGOUT: sign out of Firebase, then go back to the login screen
         findViewById<ImageButton>(R.id.btnLogout).setOnClickListener {
@@ -139,7 +147,10 @@ class MainActivity : AppCompatActivity() {
         postRepository.latest()
             .addOnSuccessListener { posts ->
                 feedAdapter.submitList(posts)
-                posts.forEach { loadLikeState(it.id) }
+                posts.forEach {
+                    loadLikeState(it.id)
+                    loadCommentCount(it.id)
+                }
                 val isEmpty = posts.isEmpty()
                 feedStatus.text = "No posts yet"
                 feedStatus.visibility = if (isEmpty) View.VISIBLE else View.GONE
@@ -190,6 +201,15 @@ class MainActivity : AppCompatActivity() {
             .addOnFailureListener { e ->
                 Log.w("MainActivity", "Could not load like state", e)
                 likeRequests.remove(postId)
+            }
+    }
+
+    private fun loadCommentCount(postId: String) {
+        if (postId.isBlank()) return
+        commentRepository.commentCount(postId)
+            .addOnSuccessListener { count -> feedAdapter.setCommentCount(postId, count) }
+            .addOnFailureListener { e ->
+                Log.w("MainActivity", "Could not load comment count", e)
             }
     }
 
