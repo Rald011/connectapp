@@ -51,7 +51,7 @@
             app:boxCornerRadiusTopStart="12dp"
             app:boxStrokeColor="@color/brand_navy"
             app:helperText="Only needed when you create an account"
-            app:helperTextColor="@color/text_secondary"
+            app:helperTextTextColor="@color/text_secondary"
             app:hintTextColor="@color/text_secondary">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -103,7 +103,7 @@
             app:boxStrokeColor="@color/brand_navy"
             app:endIconMode="password_toggle"
             app:helperText="At least 6 characters"
-            app:helperTextColor="@color/text_secondary"
+            app:helperTextTextColor="@color/text_secondary"
             app:hintTextColor="@color/text_secondary">
 
             <com.google.android.material.textfield.TextInputEditText
