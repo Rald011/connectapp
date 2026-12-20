@@ -17,6 +17,7 @@ class PostAdapter(
 
     // postId to (count, liked)
     private val likeStates = HashMap<String, Pair<Long, Boolean>>()
+    private val commentCounts = HashMap<String, Long>()
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val tvAuthor: TextView = view.findViewById(R.id.tvAuthor)
@@ -30,6 +31,12 @@ class PostAdapter(
 
     fun setLikeState(postId: String, count: Long, liked: Boolean) {
         likeStates[postId] = count to liked
+        val position = currentList.indexOfFirst { it.id == postId }
+        if (position >= 0) notifyItemChanged(position)
+    }
+
+    fun setCommentCount(postId: String, count: Long) {
+        commentCounts[postId] = count
         val position = currentList.indexOfFirst { it.id == postId }
         if (position >= 0) notifyItemChanged(position)
     }
@@ -59,6 +66,12 @@ class PostAdapter(
             context.getColor(if (liked) R.color.brand_green else R.color.text_secondary)
         )
         holder.tvLike.setOnClickListener { onLikeClick(post) }
+        val commentCount = commentCounts[post.id]
+        holder.tvComment.text = when {
+            commentCount == null || commentCount == 0L -> "Comment"
+            commentCount >= 50L -> "Comment (50+)"
+            else -> "Comment ($commentCount)"
+        }
         holder.tvComment.setOnClickListener { onCommentClick(post) }
 
         val millis = post.createdAt?.toDate()?.time
