@@ -11,7 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 
 class PostAdapter(
     private val onPostLongClick: (Post) -> Unit,
-    private val onLikeClick: (Post) -> Unit
+    private val onLikeClick: (Post) -> Unit,
+    private val onCommentClick: (Post) -> Unit
 ) : ListAdapter<Post, PostAdapter.VH>(Diff) {
 
     // postId to (count, liked)
@@ -22,6 +23,7 @@ class PostAdapter(
         val tvTime: TextView = view.findViewById(R.id.tvTime)
         val tvText: TextView = view.findViewById(R.id.tvText)
         val tvLike: TextView = view.findViewById(R.id.tvLike)
+        val tvComment: TextView = view.findViewById(R.id.tvComment)
     }
 
     fun likeState(postId: String): Pair<Long, Boolean>? = likeStates[postId]
@@ -57,6 +59,7 @@ class PostAdapter(
             context.getColor(if (liked) R.color.brand_green else R.color.text_secondary)
         )
         holder.tvLike.setOnClickListener { onLikeClick(post) }
+        holder.tvComment.setOnClickListener { onCommentClick(post) }
 
         val millis = post.createdAt?.toDate()?.time
         holder.tvTime.text = if (millis == null) {

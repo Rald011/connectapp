@@ -43,7 +43,8 @@ class MainActivity : AppCompatActivity() {
 
         feedAdapter = PostAdapter(
             { post -> confirmDelete(post) },
-            { post -> toggleLike(post) }
+            { post -> toggleLike(post) },
+            { post -> showComments(post) }
         )
         findViewById<RecyclerView>(R.id.feedList).adapter = feedAdapter
         loadFeed()
@@ -123,6 +124,12 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun showComments(post: Post) {
+        if (post.id.isBlank()) return
+        CommentsBottomSheet.newInstance(post.id)
+            .show(supportFragmentManager, "comments")
     }
 
     private fun loadFeed() {
