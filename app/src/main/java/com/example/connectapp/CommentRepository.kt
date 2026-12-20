@@ -3,6 +3,7 @@ package com.example.connectapp
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -47,6 +48,14 @@ class CommentRepository {
 
     fun delete(postId: String, commentId: String): Task<Void> =
         comments(postId).document(commentId).delete()
+
+    fun commentCount(postId: String): Task<Long> {
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            return Tasks.forException(IllegalStateException("Not signed in"))
+        }
+        return comments(postId).limit(50).count().get(AggregateSource.SERVER)
+            .continueWith { it.result.count }
+    }
 
     private fun comments(postId: String) = posts.document(postId).collection("comments")
 }
