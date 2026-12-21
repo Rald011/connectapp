@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:text="Comments"
         android:textColor="@color/text_primary"
-        android:textSize="18sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -45,10 +45,16 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilComment"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="Add a comment"
+            app:boxBackgroundColor="@color/white"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
             app:boxStrokeColor="@color/brand_navy"
             app:counterEnabled="true"
             app:counterMaxLength="300"
@@ -62,7 +68,8 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLines="4"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_secondary" />
+                android:textColorHint="@color/text_secondary"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -72,7 +79,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:backgroundTint="@color/brand_navy"
+            android:minHeight="56dp"
             android:text="Send"
-            android:textColor="@color/white" />
+            android:textColor="@color/white"
+            app:cornerRadius="12dp"
+            app:insetTop="0dp"
+            app:insetBottom="0dp" />
     </LinearLayout>
 </LinearLayout>
