@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.HomePageLayout" parent="Base.Theme.HomePageLayout">
+        <item name="android:windowSplashScreenBackground">@color/white</item>
+    </style>
+</resources>
