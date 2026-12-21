@@ -10,7 +10,6 @@
         android:id="@+id/tilPostText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="What's on your mind?"
         app:boxBackgroundColor="@color/white"
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
@@ -19,6 +18,7 @@
         app:boxStrokeColor="@color/brand_navy"
         app:counterEnabled="true"
         app:counterMaxLength="500"
+        app:hintEnabled="false"
         app:hintTextColor="@color/text_secondary">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -26,10 +26,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="top|start"
+            android:hint="What's on your mind?"
             android:inputType="textMultiLine|textCapSentences"
             android:maxLines="6"
             android:minLines="4"
             android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
             android:textSize="15sp" />
 
     </com.google.android.material.textfield.TextInputLayout>
