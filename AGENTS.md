@@ -39,6 +39,6 @@ Android app. Firebase email and password sign-up and log-in, plus a Firestore fe
 - authorName is cut to 30 characters before it is written.
 - createdAt is always a server timestamp (FieldValue.serverTimestamp()).
 - A new collection or subcollection needs its own block in firestore.rules, published in the Firebase console before the app code that uses it lands.
-- This is an Android repo. Never load the web UI skills (frontend-design, vercel-react-best-practices, web-design-guidelines, unslop).
+- This is an Android repo. Never load the web UI skills (frontend-design, vercel-react-best-practices, web-design-guidelines).
 - Keep changes small and scoped to the files the prompt names.
 - Do not claim a build, lint, or test passed unless it actually ran.
